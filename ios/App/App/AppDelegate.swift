@@ -1,6 +1,19 @@
 import UIKit
 import Capacitor
 
+/// Games are played with fingers sliding along the screen edges (tennis paddles,
+/// for one). Without this, a slide near the bottom edge switches apps. iOS never
+/// lets an app disable its edge gestures; it can only ask that the first swipe
+/// merely wakes the home bar, a second one being needed to leave or switch.
+class GameViewController: CAPBridgeViewController {
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
+    override var childForScreenEdgesDeferringSystemGestures: UIViewController? { nil }
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
+    }
+}
+
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
