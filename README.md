@@ -47,8 +47,8 @@ Word Clash words. French: `python3 tools/build_wordclash_fr.py` writes `wordclas
 
 ## Crédits / Credits
 
-Sons : packs CC0 de [Kenney](https://kenney.nl) (interface, casino, sci-fi). Mots de Devine-moi et de Word Clash : Lexique 3 (CC BY-SA 4.0) et Dicollecte (MPL 2.0) ; police Fraunces (OFL). Musique : « Sherwood » de Chris Murphy (CC0) et « Lofi Hip Hop Loop » d'omfgdude (CC0), via OpenGameArt.
-Sounds: CC0 packs by [Kenney](https://kenney.nl) (interface, casino, sci-fi). Devine-moi and Word Clash words: Lexique 3 (CC BY-SA 4.0) and Dicollecte (MPL 2.0); Fraunces font (OFL). Music: "Sherwood" by Chris Murphy (CC0) and "Lofi Hip Hop Loop" by omfgdude (CC0), via OpenGameArt.
+Sons : packs CC0 de [Kenney](https://kenney.nl) (interface, casino, sci-fi). Mots de Devine-moi et de Word Clash : Lexique 3 (CC BY-SA 4.0) et Dicollecte (MPL 2.0) ; police Fraunces (OFL). Pièces d'échecs : jeu « cburnett » de Colin M. L. Burnett (BSD). Musique : « Sherwood » de Chris Murphy (CC0) et « Lofi Hip Hop Loop » d'omfgdude (CC0), via OpenGameArt.
+Sounds: CC0 packs by [Kenney](https://kenney.nl) (interface, casino, sci-fi). Devine-moi and Word Clash words: Lexique 3 (CC BY-SA 4.0) and Dicollecte (MPL 2.0); Fraunces font (OFL). Chess pieces: Colin M. L. Burnett's "cburnett" set (BSD). Music: "Sherwood" by Chris Murphy (CC0) and "Lofi Hip Hop Loop" by omfgdude (CC0), via OpenGameArt.
 
 © 2026 Pierre Gallaz. Développé avec [Claude Code](https://claude.com/claude-code) (Anthropic).
 Licence MIT, voir `LICENSE`.

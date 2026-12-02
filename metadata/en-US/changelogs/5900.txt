@@ -1,0 +1,1 @@
+Duck-Day Chess: clearer pieces, all the same size on every phone; white pieces now outlined so they stand out on green squares.
