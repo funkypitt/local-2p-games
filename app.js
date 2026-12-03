@@ -259,7 +259,7 @@ const SND = {
     const m4a = () => this._fetch('audio-m4a/' + name + '.m4a').then(b => { b._m4a = true; return b; });
     this._loading[name] = (this._m4a ? m4a() : this._fetch('audio/' + name + '.ogg').catch(() => { this._m4a = true; return m4a(); }))
       .then(b => { this._buf[name] = b; return b; })
-      .catch(e => { console.warn('audio load failed', name, e); (this._errs = this._errs || []).push(name + ': ' + (e && e.message || e)); delete this._loading[name]; });
+      .catch(e => { console.warn('audio load failed', name, e); delete this._loading[name]; });
     return this._loading[name];
   },
   // A decoder that does not strip AAC's padding returns a buffer longer than the Ogg
@@ -445,8 +445,6 @@ function buildMenu() {
   const sub = menu.querySelector('#menu-head .sub');
   if (sub) sub.textContent = HOME_TEXT.sub[HOME_LANG];
   menu.querySelector('#menu-head h1').textContent = HOME_TEXT.title[HOME_LANG];
-  { const h1 = menu.querySelector('#menu-head h1'); let taps = [];
-    h1.addEventListener('click', () => { const t = Date.now(); taps = taps.filter(x => t - x < 2500); taps.push(t); if (taps.length >= 5) { taps = []; soundDiag(); } }); }
   document.title = HOME_TEXT.title[HOME_LANG];
   document.documentElement.lang = HOME_LANG;
   GAMES.forEach((g, i) => {
@@ -486,66 +484,6 @@ function releaseWakeLock() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wakeLock) acquireWakeLock(); });
 // Screen locked or app in the background: silence everything, music resumes where it was on return.
-// Hidden sound check (five quick taps on the home title): says where sound gets lost on
-// a phone that stays silent, with one button per way of making a sound.
-function soundDiag() {
-  const ov = document.createElement('div');
-  ov.className = 'overlay';
-  ov.style.zIndex = 9999;
-  const tests = [
-    ['beep', 'Bip (son fabriqué)'], ['sample', 'Bruitage du jeu'], ['element', 'Lecteur audio du système'],
-    ['fresh', 'Bip, nouveau moteur audio'], ['playback', 'Bip en mode « lecture »'],
-  ];
-  ov.innerHTML = '<div class="ov-card" style="max-width:min(400px,calc(100% - 24px));max-height:calc(100% - 30px);overflow:auto;text-align:left">' +
-    '<div class="ov-title" style="font-size:1.2em">Essai du son</div>' +
-    '<div style="font-size:.8em;line-height:1.5;color:rgba(240,240,255,.8)">Touchez chaque bouton et notez ceux qu\'on entend.</div>' +
-    tests.map(([k, t], i) => `<button class="btn" data-t="${k}" style="display:block;width:100%;margin:6px 0">${i + 1}. ${t}</button>`).join('') +
-    '<pre id="sd-log" style="white-space:pre-wrap;font-size:.68em;line-height:1.35;color:rgba(240,240,255,.75);user-select:text;-webkit-user-select:text"></pre>' +
-    '<button class="btn btn-main" id="sd-x">Fermer</button></div>';
-  document.body.appendChild(ov);
-  const logEl = ov.querySelector('#sd-log');
-  const log = t => { logEl.textContent += t + '\n'; };
-  const state = () => {
-    const c = SND._ctx, as = navigator.audioSession;
-    if (!logEl.textContent) log(navigator.userAgent.replace(/^Mozilla\/5\.0 /, ''));
-    const n = Object.keys(SND._buf).length, all = Object.values(SND._S).reduce((a, f) => a + f.length, 0);
-    log('moteur: ' + (c ? c.state + ', ' + c.sampleRate + ' Hz' : 'pas encore créé') +
-      ' | session: ' + (as ? as.type + (as.state ? ' / ' + as.state : '') : 'aucune') +
-      ' | sons décodés: ' + n + '/' + all + (SND._m4a ? ' (AAC)' : ' (Ogg)'));
-    if (SND._errs && SND._errs.length) log('erreurs: ' + SND._errs.length + ', ex. ' + SND._errs[0]);
-  };
-  const beep = (ctx, f) => {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.frequency.value = f; g.gain.value = 0.4; o.connect(g); g.connect(ctx.destination);
-    o.start(); o.stop(ctx.currentTime + 0.5);
-  };
-  const run = async k => {
-    try {
-      if (k === 'element') {
-        const a = new Audio(new Audio().canPlayType('audio/ogg; codecs=vorbis') ? 'audio/glass_001.ogg' : 'audio-m4a/glass_001.m4a');
-        await a.play(); log('3: lecture lancée');
-        return;
-      }
-      if (k === 'fresh') {
-        const c = new (window.AudioContext || window.webkitAudioContext)();
-        await c.resume(); beep(c, 660); log('4: nouveau moteur ' + c.state + ', ' + c.sampleRate + ' Hz');
-        setTimeout(() => c.close && c.close(), 1500);
-        return;
-      }
-      if (k === 'playback' && navigator.audioSession) navigator.audioSession.type = 'playback';
-      SND.init();
-      await SND._ctx.resume();
-      if (k === 'sample') { SND._play('chime', 1); log('2: moteur ' + SND._ctx.state); }
-      else { beep(SND._ctx, k === 'playback' ? 550 : 440); log((k === 'beep' ? '1' : '5') + ': moteur ' + SND._ctx.state); }
-      if (k === 'playback') setTimeout(() => SND._iosAmbient(), 1500);
-    } catch (e) { log(k + ': ERREUR ' + (e && (e.name + ' ' + e.message) || e)); }
-    state();
-  };
-  ov.querySelectorAll('[data-t]').forEach(b => b.onclick = () => run(b.dataset.t));
-  ov.querySelector('#sd-x').onclick = () => ov.remove();
-  state();
-}
-
 function audioPause() { if (SND._ctx && SND._ctx.state === 'running') SND._ctx.suspend(); }
 function audioResume() { if (SND._ctx && SND._ctx.state === 'suspended' && document.visibilityState !== 'hidden') SND._ctx.resume(); }
 window.addEventListener('apppause', audioPause);
