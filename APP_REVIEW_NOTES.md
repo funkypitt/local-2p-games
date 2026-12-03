@@ -1,4 +1,4 @@
-# App Review Notes - Funky's 2P Games (1.55)
+# App Review Notes - Funky's 2P Games (1.59)
 
 ## Purpose and audience
 Funky's 2P Games is a collection of 16 classic two-player games played face to face on ONE device (split screen, or turn by turn). It is for friends and families of all ages who want a quick game together. Free: no ads, no account, no in-app purchase, no data collection. It works fully offline and asks for no permission.
@@ -19,7 +19,7 @@ None. The app makes no network requests: all code, images, sounds, fonts and wor
 ## Regional differences
 The app works the same in every region. The interface is in English, or in French when the device language is French (app title "Les jeux a deux de Pierre"; Hangman is replaced by the French word game "Devine-moi"). Word Clash offers French and English word lists in all regions.
 
-[CHOOSE: "The app is not distributed in mainland China." OR "Security assessment for mainland China: ..."] - suggested default: "The app is not distributed in mainland China."
+The app is not distributed in mainland China.
 
 ## Third-party material
 All games are traditional or generic public-domain game concepts (awale, reversi, caro/gomoku, hangman, chess, carrom, pool, memory, artillery, pong-style tennis...). No trademarked game name, character or artwork is used. Game code and most graphics (drawn in code) are by the developer, Pierre Gallaz.
@@ -27,6 +27,7 @@ All games are traditional or generic public-domain game concepts (awale, reversi
 - Music: "Sherwood" by Chris Murphy and "Lofi Hip Hop Loop" by omfgdude - CC0 - https://opengameart.org
 - Horse sprites (Horse Jump): GandalfHardcore Horse sheet - commercial game-use license from the author (itch.io)
 - Font: Fraunces - SIL Open Font License 1.1 - https://github.com/undercasetype/Fraunces
+- Chess pieces (Duck-Day Chess): "cburnett" set by Colin M. L. Burnett - BSD licence
 - French word lists (Word Clash, Devine-moi): Lexique 3.83 (CC BY-SA 4.0, http://www.lexique.org) and Dicollecte/LanguageTool forms (MPL 2.0)
 - English Word Clash words: system dictionary word list (public domain SCOWL-derived), filtered by frequency with wordfreq (MIT)
 - Hangman word lists: written by the developer
