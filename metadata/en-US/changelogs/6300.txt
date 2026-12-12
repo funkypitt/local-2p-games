@@ -1,0 +1,1 @@
+Pool and Mini Golf: shots perpendicular to a side cushion now reach full power even when you place your finger directly on the ball near the edge of the screen.

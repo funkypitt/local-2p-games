@@ -3971,6 +3971,26 @@ function initCarrom(area, setStatus) {
   return () => { cancelTick(raf); };
 }
 
+// Pull-back stroke shared by Pool and Mini Golf.
+// Touch anywhere, pull back and release. When the player touches a ball near a cushion
+// and pulls straight towards the nearby edge of the screen, less than MAX_POWER / PULL_GAIN
+// (~133 px) of glass remains in that direction: scale the full-power stroke smoothly to
+// the usable room to that border (keeping an EDGE_PAD margin from the bezel) so a
+// perpendicular side-rail shot reaches full power even when starting on the ball, while
+// keeping the exact standard stroke everywhere else.
+function pullStroke(from, p, w, h, maxPower, pullGain, minPower) {
+  const dx = from.x - p.x, dy = from.y - p.y, d = Math.hypot(dx, dy);
+  const dead = minPower / pullGain;
+  if (d < dead) return {x: d > 0 ? dx / d : 0, y: d > 0 ? dy / d : 0, power: 0};
+  const ux = dx / d, uy = dy / d, fx = -ux, fy = -uy;
+  const EDGE_PAD = 16, MIN_ROOM = 24, stdFull = maxPower / pullGain;
+  const tx = fx < -1e-6 ? (EDGE_PAD - from.x) / fx : fx > 1e-6 ? (w - EDGE_PAD - from.x) / fx : Infinity;
+  const ty = fy < -1e-6 ? (EDGE_PAD - from.y) / fy : fy > 1e-6 ? (h - EDGE_PAD - from.y) / fy : Infinity;
+  const fullDist = Math.min(stdFull, Math.max(MIN_ROOM, Math.min(tx, ty)));
+  const t = Math.min(1, (d - dead) / Math.max(1, fullDist - dead));
+  return {x: ux, y: uy, power: minPower + t * (maxPower - minPower)};
+}
+
 // ==================== POOL ====================
 function initPool(area, setStatus) {
   const {canvas, ctx, w, h} = createCanvas(area);
@@ -4007,9 +4027,11 @@ function initPool(area, setStatus) {
     const t = e.touches ? e.touches[0] : e;
     return {x:(t.clientX-r.left)/r.width*w, y:(t.clientY-r.top)/r.height*h};
   }
+  const onMouseMove = e => moveAim(getTouch(e));
+  const onMouseUp = () => endAim();
   canvas.addEventListener('mousedown', e => startAim(getTouch(e)));
-  canvas.addEventListener('mousemove', e => moveAim(getTouch(e)));
-  canvas.addEventListener('mouseup', () => endAim());
+  window.addEventListener('mousemove', onMouseMove);
+  window.addEventListener('mouseup', onMouseUp);
   canvas.addEventListener('touchstart', e => { e.preventDefault(); startAim(getTouch(e)); });
   canvas.addEventListener('touchmove', e => { e.preventDefault(); moveAim(getTouch(e)); });
   canvas.addEventListener('touchend', e => { e.preventDefault(); endAim(); });
@@ -4017,9 +4039,7 @@ function initPool(area, setStatus) {
   function startAim(p) { if (moving || gameOver) return; const cb = balls[0]; if (!cb.active) return; aiming = true; dragFrom = p; pull = {x: 0, y: 0, power: 0}; }
   function moveAim(p) {
     if (!aiming) return;
-    const dx = dragFrom.x - p.x, dy = dragFrom.y - p.y, d = Math.sqrt(dx*dx + dy*dy);
-    // direction of the shot (unit vector) and its power
-    pull = d > 0 ? {x: dx / d, y: dy / d, power: Math.min(d * PULL_GAIN, MAX_POWER)} : {x: 0, y: 0, power: 0};
+    pull = pullStroke(dragFrom, p, w, h, MAX_POWER, PULL_GAIN, 5);
   }
   function endAim() {
     if (!aiming) return; aiming = false; stale = true;
@@ -4220,7 +4240,7 @@ function initPool(area, setStatus) {
   }
   poolBar(); setStatus('P1 to shoot');
   raf = tickFrame(update);
-  return () => cancelTick(raf);
+  return () => { window.removeEventListener('mousemove', onMouseMove); window.removeEventListener('mouseup', onMouseUp); cancelTick(raf); };
 }
 
 // ==================== MINI GOLF ====================
@@ -4249,9 +4269,11 @@ function initMiniGolf(area, setStatus) {
   }
   loadHole();
   function getP(e) { const r=canvas.getBoundingClientRect(),t=e.touches?e.touches[0]:e; return{x:(t.clientX-r.left)/r.width*w,y:(t.clientY-r.top)/r.height*h}; }
+  const onMouseMove = e => moveAim(getP(e));
+  const onMouseUp = () => { if (aiming) shoot(); };
   canvas.addEventListener('mousedown',e=>{if(!moving&&!gameEnd)startAim(getP(e));});
-  canvas.addEventListener('mousemove',e=>{moveAim(getP(e));});
-  canvas.addEventListener('mouseup',e=>{if(aiming)shoot();});
+  window.addEventListener('mousemove', onMouseMove);
+  window.addEventListener('mouseup', onMouseUp);
   canvas.addEventListener('touchstart',e=>{e.preventDefault();if(!moving&&!gameEnd)startAim(getP(e));});
   canvas.addEventListener('touchmove',e=>{e.preventDefault();moveAim(getP(e));});
   canvas.addEventListener('touchend',e=>{e.preventDefault();if(aiming)shoot();});
@@ -4260,8 +4282,7 @@ function initMiniGolf(area, setStatus) {
   function startAim(p) { aiming = true; dragFrom = p; pull = {x: 0, y: 0, power: 0}; }
   function moveAim(p) {
     if (!aiming) return;
-    const dx = dragFrom.x - p.x, dy = dragFrom.y - p.y, d = Math.sqrt(dx*dx + dy*dy);
-    pull = d > 0 ? {x: dx / d, y: dy / d, power: Math.min(d * PULL_GAIN, MAX_POWER)} : {x: 0, y: 0, power: 0};
+    pull = pullStroke(dragFrom, p, w, h, MAX_POWER, PULL_GAIN, 3);
   }
   function shoot() {
     if (!aiming || !pull) return;
@@ -4468,7 +4489,7 @@ function initMiniGolf(area, setStatus) {
   }
   golfBar();
   raf = tickFrame(update);
-  return () => cancelTick(raf);
+  return () => { window.removeEventListener('mousemove', onMouseMove); window.removeEventListener('mouseup', onMouseUp); cancelTick(raf); };
 }
 
 // ==================== CARO (Gomoku Variant - 13x13) ====================
