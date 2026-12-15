@@ -212,13 +212,32 @@ const SND = {
     slide: ['card-slide-1','card-slide-2'],
   },
   _MUSIC: ['music-sherwood', 'music-lofi'],
-  // iPhone: sounds stay "ambient", the usual choice for a game: the ring/silent switch
-  // mutes them and music from another app keeps playing. This is what a web view does
-  // by itself for Web Audio; saying so keeps it that way (iOS 16.4+ has the API).
+  // Native iOS audio bridge (AVAudioEngine + AVAudioPlayer in AppDelegate.swift).
+  // Bypasses WKWebView Web Audio, which randomly stalls or mutes on recent iOS versions.
+  _native() {
+    return window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nativeAudio || null;
+  },
+  _preloaded: false,
+  // iPhone (Web Audio fallback): sounds stay "ambient", the usual choice for a game:
+  // the ring/silent switch mutes them and music from another app keeps playing.
   _iosAmbient() {
     try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
   },
+  _ensureRunning() {
+    if (this._ctx && this._ctx.state !== 'running') {
+      try { this._ctx.resume(); } catch (e) {}
+    }
+  },
   init() {
+    const nat = this._native();
+    if (nat) {
+      if (this._preloaded) return;
+      this._preloaded = true;
+      const names = [];
+      for (const k in this._S) this._S[k].forEach(f => names.push(f));
+      try { nat.postMessage({cmd: 'preload', names}); } catch (e) {}
+      return;
+    }
     if (this._ctx) return;
     this._iosAmbient();
     this._ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -283,7 +302,19 @@ const SND = {
   _play(set, vol, rate, at, dest) {
     const files = this._S[set]; if (!files) return;
     const name = files[Math.floor(Math.random() * files.length)];
-    const b = this._buf[name]; if (!b) { this._load(name); return; }
+    const nat = this._native();
+    if (nat) {
+      const v = (vol == null ? 1 : vol) * 0.7;
+      try { nat.postMessage({cmd: 'play', name, vol: v, rate: rate || 1, at: at || 0}); } catch (e) {}
+      return;
+    }
+    let b = this._buf[name];
+    if (!b) {
+      this._load(name);
+      const alt = files.find(f => this._buf[f]);
+      if (!alt) return;
+      b = this._buf[alt];
+    }
     const src = this._ctx.createBufferSource(); src.buffer = b;
     src.playbackRate.value = rate || 1;
     const g = this._ctx.createGain(); g.gain.value = vol == null ? 1 : vol;
@@ -292,18 +323,23 @@ const SND = {
   },
   // Small random pitch variation so repeated hits do not sound mechanical
   _vary(base, spread) { return (base || 1) * (1 + (Math.random() * 2 - 1) * (spread == null ? 0.06 : spread)); },
-  _sfx(fn) { try { this.init(); if (this._ctx.state === 'suspended') this._ctx.resume(); fn.call(this); } catch(e) {} },
+  _sfx(fn) { try { this.init(); this._ensureRunning(); fn.call(this); } catch(e) {} },
 
   // --- Music: one of the loops, chosen at each start ---
   musicStart() {
     if (!this._musicOn || this._playing) return;
     this.init();
-    if (this._ctx.state === 'suspended') this._ctx.resume();
+    this._ensureRunning();
     this._playing = true;
     let idx = Math.floor(Math.random() * this._MUSIC.length);
     if (this._MUSIC.length > 1 && idx === this._musicIdx) idx = (idx + 1) % this._MUSIC.length;
     this._musicIdx = idx;
     const name = this._MUSIC[idx];
+    const nat = this._native();
+    if (nat) {
+      try { nat.postMessage({cmd: 'musicStart', name, vol: 0.5, fade: 1.5}); } catch (e) {}
+      return;
+    }
     const token = {};
     this._musicToken = token;
     this._load(name).then(b => {
@@ -320,6 +356,11 @@ const SND = {
   },
   musicStop() {
     this._playing = false; this._musicToken = null;
+    const nat = this._native();
+    if (nat) {
+      try { nat.postMessage({cmd: 'musicStop', fade: 0.6}); } catch (e) {}
+      return;
+    }
     const m = this._musicSrc; this._musicSrc = null;
     if (m) {
       const t = this._ctx.currentTime;
@@ -327,6 +368,16 @@ const SND = {
       m.g.gain.linearRampToValueAtTime(0, t + 0.6);
       try { m.src.stop(t + 0.65); } catch(e) {}
     }
+  },
+  suspend() {
+    const nat = this._native();
+    if (nat) { try { nat.postMessage({cmd: 'suspend'}); } catch (e) {} return; }
+    if (this._ctx && this._ctx.state === 'running') this._ctx.suspend();
+  },
+  resume() {
+    const nat = this._native();
+    if (nat) { try { nat.postMessage({cmd: 'resume'}); } catch (e) {} return; }
+    this._ensureRunning();
   },
   musicToggle() {
     this._musicOn = !this._musicOn;
@@ -484,12 +535,14 @@ function releaseWakeLock() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wakeLock) acquireWakeLock(); });
 // Screen locked or app in the background: silence everything, music resumes where it was on return.
-function audioPause() { if (SND._ctx && SND._ctx.state === 'running') SND._ctx.suspend(); }
-function audioResume() { if (SND._ctx && SND._ctx.state === 'suspended' && document.visibilityState !== 'hidden') SND._ctx.resume(); }
+function audioPause() { SND.suspend(); }
+function audioResume() { if (document.visibilityState !== 'hidden') SND.resume(); }
 window.addEventListener('apppause', audioPause);
 window.addEventListener('appresume', audioResume);
 window.addEventListener('pagehide', audioPause);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') audioPause(); else audioResume(); });
+// Wake a suspended/interrupted Web Audio context on any user gesture (Web Audio fallback).
+['pointerdown', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, () => SND._ensureRunning(), {capture: true, passive: true}));
 
 function startGame(g) {
   acquireWakeLock();
