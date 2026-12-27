@@ -1,0 +1,1 @@
+Boo Crew: both ghost reserves now fit on every screen width (the right-hand one was cut off on most phones).
