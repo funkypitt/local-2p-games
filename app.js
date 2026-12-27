@@ -434,7 +434,7 @@ const RULES = {
   carrom: 'Indian flicking board game. 19 pieces: 9 white, 9 black, and the red Queen. Tap your baseline to slide the striker laterally, then drag away from the striker (slingshot) to aim and release to flick. Pocket your colour (P1 white, P2 black) to score 1 point and play again. Pocket opponent\'s colour: they score, your turn ends. Pocket the Queen: you keep flicking, but you must "cover" the Queen by pocketing one of your own pieces in the same or next shot — succeed and you score 3, fail and the Queen returns to the centre. Pocketing the striker is a foul: return one of your pieces, the Queen returns if pending, and your turn ends. First to pocket all 9 of your colour wins.',
   golf: 'Mini golf for 2. Take turns putting — touch anywhere and pull back, away from the hole: the further you pull, the harder the putt. Release to putt. Fewer strokes wins each hole. Play through all holes.',
   starclash: 'Competitive Galaga: P1 (bottom, red) and P2 (top, blue) share a wave of aliens. Slide on your half to move and auto-fire. 3 hits and you\'re out. Glowing aliens drop power-ups: \u26A1 Speed, \uD83D\uDCA5 Big Shot, \uD83D\uDC0C Slow (debuff), \u2702\uFE0F Short Range (debuff). Chain kills build a combo multiplier (3+ = x2, 5+ = x3, 8+ = x4) \u2014 taking a hit resets it. Every 100 points you score, a red "rusher" alien dives at your opponent. Your bullets cancel incoming alien bullets on contact. From Wave 5, aliens accelerate sharply (sudden death). Last one standing wins.',
-  constellations: 'Two players, six stars each, on an empty 6×6 sky. First, take turns placing one star on any empty square; you may not complete a line of four while placing. Once all the stars are placed, the player who placed the last star moves first; then take turns moving one of your stars a single step to an empty neighbouring square, in any of the 8 directions. No jumping, no capturing. The first player to line up four of their stars (horizontal, vertical or diagonal) wins. The first move alternates from game to game.',
+  boocrew: 'Two players, six little ghosts each, on an empty 6×6 manor floor. First, take turns summoning one ghost onto any empty tile; you may not complete a line of four while placing. Once all twelve ghosts are on the floor, the player who placed the last ghost glides first; then take turns gliding one of your ghosts a single step to an empty neighbouring tile, in any of the 8 directions (tap or drag). No jumping, no capturing. The first player to line up four of their ghosts (horizontal, vertical or diagonal) wins. The first move alternates from game to game.',
   caro: 'Gomoku variant on a 13x13 board. Place stones on intersections. Get exactly 5 in a row (horizontal, vertical, or diagonal) to win. Black goes first.',
   awale: 'West African seed-sowing game. Tap a pit on your side to sow seeds counter-clockwise. If your last seed lands in an opponent\'s pit making it 2 or 3 seeds, you capture them (plus any consecutive 2s or 3s behind). First to capture 25+ seeds wins.',
   duckchess: 'Duck-Day Chess — asymmetric chess variant with two chaotic ducks! Standard FIDE rules apply, but after each move you place the Yellow Duck (blocks all pieces). A Red Duck teleports randomly and fires a laser every 5 moves, vaporizing an adjacent piece. Kings are immune to the laser for the first 25 moves — after that, the Red Duck can vaporize Kings too! Checkmate to win!',
@@ -470,8 +470,8 @@ const GAMES = [
    desc:{en:'Alien wave, combos, power-ups',fr:'Aliens partagés, combos et bonus'}},
   {id:'caro',name:'Caro',icon:'⚫',color:'#37474F',init:initCaro,bar:true,
    desc:{en:'Five in a row on a 13\u00d713 board',fr:'Cinq à la suite, grille 13\u00d713'}},
-  {id:'constellations',name:'Constellations',icon:'✨',color:'#3949AB',init:initConstellations,bar:true,
-   desc:{en:'Place, move, line up four',fr:'Posez, bougez, alignez quatre'}},
+  {id:'boocrew',name:'Boo Crew',icon:'👻',color:'#3949AB',init:initBooCrew,bar:true,
+   desc:{en:'Place, glide, line up four',fr:'Posez, glissez, alignez quatre'}},
   {id:'awale',name:'Awalé',icon:'🥜',color:'#4E342E',init:initAwale,
    desc:{en:'Sow seeds, capture 25 to win',fr:'Semez, capturez 25 graines'}},
   {id:'duckchess',name:'Duck-Day Chess',icon:'🦆',color:'#B71C1C',init:initDuckChess,bar:true,
@@ -4734,51 +4734,147 @@ function initCaro(area, setStatus) {
   return () => {};
 }
 
-// ==================== CONSTELLATIONS (place, then move, line up four) ====================
-// Each player places STARS pieces in turn on an empty board, then moves one piece a single step
-// (8 directions) per turn. First line of NEED wins. A line may not be completed while placing.
-// Settings from self-play (depth-4 programs, random openings, 60-80 games each): on 6×6 with 6 stars the
+// ==================== BOO CREW (place six ghosts each, glide one step, line up four) ====================
+// Each player summons GHOSTS little ghosts in turn onto an empty 6×6 manor floor, then glides one ghost
+// a single step (8 directions) per turn. First line of NEED wins. A line may not be completed while placing.
+// Settings from self-play (depth-4 programs, random openings, 60-80 games each): on 6×6 with 6 pieces the
 // first placer won about 63 % against 24 % when also moving first, 38 % against 53 % when moving second.
-function initConstellations(area, setStatus) {
-  const SIZE = 6, STARS = 6, NEED = 4, N = SIZE * SIZE;
-  const NAMES = ['Gold', 'Blue'], COLORS = ['#ffd257', '#7fc4ff'];
-  const SHAPES = [
-    'polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)',
-    'polygon(50% 0%,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0% 50%,38% 38%)'];
-  const FILLS = ['radial-gradient(circle at 40% 35%,#fff7d6,#ffd257 45%,#e8a200)',
-                 'radial-gradient(circle at 40% 35%,#f1faff,#7fc4ff 45%,#2f7fd6)'];
-  const CHIPS = FILLS;
+function initBooCrew(area, setStatus) {
+  const SIZE = 6, GHOSTS = 6, NEED = 4, N = SIZE * SIZE;
+  const NAMES = ['Amber', 'Blue'], COLORS = ['#ffd257', '#7fc4ff'];
+  const CHIPS = [
+    'radial-gradient(circle at 38% 32%,#fffdf0,#ffd257 52%,#d9820b)',
+    'radial-gradient(circle at 38% 32%,#f4fcff,#7fc4ff 52%,#2668c4)'];
   const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
   const board = new Array(N).fill(0), piece = new Array(N).fill(null);
   const wins = [0, 0], placed = [0, 0];
-  let turn = 1, starter = 1, sel = -1, over = false;
+  let turn = 1, starter = 1, sel = -1, aim = -1, over = false, drag = null;
+  const timers = [];
+  const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
+
+  const inside = (r, c) => r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+  const WINDOWS = [];
+  for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++)
+    for (const [dr, dc] of DIRS)
+      if (inside(r + dr * (NEED - 1), c + dc * (NEED - 1)))
+        WINDOWS.push([0, 1, 2, 3].map(k => (r + dr * k) * SIZE + c + dc * k));
+
+  function ghostSVG(p, mini) {
+    const blush = p === 0 ? '#ff6f61' : '#ff85b3';
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">` +
+      (mini ? '' : `<ellipse cx="50" cy="88" rx="23" ry="5.5" fill="${COLORS[p]}" opacity=".28"/>`) +
+      `<path class="bc-arm-l" d="M24 49C12 48 10 58 18 61C22 62 25 59 26 56Z" fill="url(#bc-g${p})"/>` +
+      `<path class="bc-arm-r" d="M76 49C88 48 90 58 82 61C78 62 75 59 74 56Z" fill="url(#bc-g${p})"/>` +
+      `<path d="M22 48C22 23 34 13 50 13C66 13 78 23 78 48C78 62 80 73 76 80C73 85 67 83 63 78C59 73 55 73 53 79C51 85 49 85 47 79C45 73 41 73 37 78C33 83 27 85 24 80C20 73 22 62 22 48Z" fill="url(#bc-g${p})" stroke="rgba(255,255,255,.45)" stroke-width="1.7"/>` +
+      `<ellipse cx="39" cy="24.5" rx="10" ry="4.6" transform="rotate(-22 39 24.5)" fill="rgba(255,255,255,.52)"/>` +
+      `<g class="bc-face">` +
+      `<ellipse cx="31" cy="52" rx="5.4" ry="3.3" fill="${blush}" opacity=".42"/>` +
+      `<ellipse cx="69" cy="52" rx="5.4" ry="3.3" fill="${blush}" opacity=".42"/>` +
+      `<g class="bc-eyes-open">` +
+      `<circle cx="39" cy="44" r="5.3" fill="#17152b"/><circle cx="37.2" cy="42.1" r="2" fill="#fff"/><circle cx="40.8" cy="45.8" r=".9" fill="rgba(255,255,255,.72)"/>` +
+      `<circle cx="61" cy="44" r="5.3" fill="#17152b"/><circle cx="59.2" cy="42.1" r="2" fill="#fff"/><circle cx="62.8" cy="45.8" r=".9" fill="rgba(255,255,255,.72)"/>` +
+      `</g>` +
+      `<g class="bc-eyes-happy">` +
+      `<path d="M33.5 45Q39 37.5 44.5 45" fill="none" stroke="#17152b" stroke-width="3.5" stroke-linecap="round"/>` +
+      `<path d="M55.5 45Q61 37.5 66.5 45" fill="none" stroke="#17152b" stroke-width="3.5" stroke-linecap="round"/>` +
+      `</g>` +
+      `<path class="bc-m-smile" d="M45 52.5Q50 57.5 55 52.5" fill="none" stroke="#17152b" stroke-width="2.8" stroke-linecap="round"/>` +
+      `<path class="bc-m-open" d="M43.5 51.5Q50 53 56.5 51.5Q56 60.5 50 60.5Q44 60.5 43.5 51.5Z" fill="#17152b"/>` +
+      `<ellipse class="bc-m-open" cx="50" cy="57.8" rx="3.7" ry="2.1" fill="#ff758f"/>` +
+      `<circle class="bc-m-stuck" cx="50" cy="54.5" r="3.4" fill="#17152b"/>` +
+      `</g></svg>`;
+  }
 
   const wrap = document.createElement('div');
   wrap.className = 'board-game';
+  wrap.innerHTML = `<svg class="bc-defs" aria-hidden="true"><defs>` +
+    `<radialGradient id="bc-g0" cx="38%" cy="28%" r="68%"><stop offset="0%" stop-color="#fffef2"/><stop offset="38%" stop-color="#ffe178"/><stop offset="78%" stop-color="#f4a522"/><stop offset="100%" stop-color="#d47a08"/></radialGradient>` +
+    `<radialGradient id="bc-g1" cx="38%" cy="28%" r="68%"><stop offset="0%" stop-color="#f7fdff"/><stop offset="38%" stop-color="#9ad8ff"/><stop offset="78%" stop-color="#4394ea"/><stop offset="100%" stop-color="#215cb6"/></radialGradient>` +
+    `</defs></svg>`;
   area.appendChild(wrap);
+
   const rect = area.getBoundingClientRect();
-  const cellSz = Math.floor((Math.min(rect.width * 0.95, rect.height * 0.82) - 16) / SIZE);
+  const cellSz = Math.max(38, Math.floor(Math.min(rect.width * 0.94 - 18, rect.height - 68) / SIZE));
   const gridSz = cellSz * SIZE;
-  const sky = document.createElement('div');
-  sky.className = 'cs-sky';
-  sky.style.cssText = `width:${gridSz}px;height:${gridSz}px`;
-  wrap.appendChild(sky);
+
+  // Reserves bench for the 6 ghosts of each crew during placement (steady height = no board jump)
+  const trays = document.createElement('div');
+  trays.className = 'bc-trays';
+  trays.style.width = (gridSz + 16) + 'px';
+  const minis = [[], []], crewEls = [];
+  for (let p = 0; p < 2; p++) {
+    const crew = document.createElement('div');
+    crew.className = 'bc-crew';
+    crew.style.setProperty('--pc', COLORS[p]);
+    for (let k = 0; k < GHOSTS; k++) {
+      const m = document.createElement('div');
+      m.className = 'bc-mini';
+      m.innerHTML = ghostSVG(p, true);
+      crew.appendChild(m);
+      minis[p].push(m);
+    }
+    trays.appendChild(crew);
+    crewEls.push(crew);
+  }
+  const banner = document.createElement('div');
+  banner.className = 'bc-banner';
+  banner.textContent = '\u{1F47B} All ghosts out \u00b7 tap or drag 1 step';
+  trays.appendChild(banner);
+  wrap.appendChild(trays);
+
+  const frame = document.createElement('div');
+  frame.className = 'bc-frame';
+  wrap.appendChild(frame);
+
+  const manor = document.createElement('div');
+  manor.className = 'bc-manor';
+  manor.style.cssText = `width:${gridSz}px;height:${gridSz}px`;
+  frame.appendChild(manor);
 
   const cells = [];
   for (let i = 0; i < N; i++) {
+    const r = Math.floor(i / SIZE), c = i % SIZE;
     const cell = document.createElement('div');
-    cell.className = 'cs-cell';
-    cell.style.cssText = `left:${(i % SIZE) * cellSz}px;top:${Math.floor(i / SIZE) * cellSz}px;width:${cellSz}px;height:${cellSz}px`;
-    cell.onclick = () => tap(i);
-    sky.appendChild(cell);
+    cell.className = 'bc-cell' + ((r + c) % 2 ? ' bc-alt' : '');
+    cell.style.cssText = `left:${c * cellSz}px;top:${r * cellSz}px;width:${cellSz}px;height:${cellSz}px`;
+    manor.appendChild(cell);
     cells.push(cell);
   }
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'cs-line');
-  svg.setAttribute('viewBox', `0 0 ${gridSz} ${gridSz}`);
-  sky.appendChild(svg);
 
-  const inside = (r, c) => r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+  // Soft candlelight & moonlight dust motes drifting across the manor floor
+  for (let k = 0; k < 7; k++) {
+    const m = document.createElement('i');
+    m.className = 'bc-mote';
+    const sz = 2.5 + (k % 3) * 1.2, warm = k < 4;
+    m.style.cssText = `width:${sz}px;height:${sz}px;left:${12 + (k * 37) % 76}%;top:${14 + (k * 29) % 72}%;` +
+      `background:${warm ? '#ffe394' : '#a8dcff'};box-shadow:0 0 6px ${warm ? '#ffd257' : '#7fc4ff'};` +
+      `--mx:${(k % 2 ? 14 : -14)}px;--my:${(k % 3 ? -16 : 12)}px;animation-delay:${(-k * 1.1).toFixed(1)}s`;
+    manor.appendChild(m);
+  }
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'bc-svg');
+  svg.setAttribute('viewBox', `0 0 ${gridSz} ${gridSz}`);
+  manor.appendChild(svg);
+
+  // Sound palette built on existing preloaded samples (magical plucks, airy slides, crystal chimes)
+  const sfxPlace = (p, count) => SND._sfx(function() {
+    this._play('pluck', 0.55, this._vary((p === 1 ? 1.04 : 1.18) + count * 0.025, 0.03));
+    this._play('slide', 0.25, this._vary(1.35, 0.06));
+  });
+  const sfxSelect = () => SND._sfx(function() { this._play('pop', 0.45, this._vary(1.24, 0.05)); });
+  const sfxGlide = threat => SND._sfx(function() {
+    this._play('slide', 0.5, this._vary(1.28, 0.07));
+    this._play('chime', 0.34, this._vary(threat ? 1.38 : 1.12, 0.04), 0.04);
+    if (threat) this._play('chime', 0.36, 1.64, 0.14);
+  });
+  const sfxPhase2 = () => SND._sfx(function() {
+    this._play('chime', 0.48, 1.15);
+    this._play('chime', 0.52, 1.45, 0.11);
+  });
+
+  const mid = i => [(i % SIZE + 0.5) * cellSz, (Math.floor(i / SIZE) + 0.5) * cellSz];
+
   // the longest run of player p through cell i, if it reaches NEED
   function lineAt(i, p) {
     const r = Math.floor(i / SIZE), c = i % SIZE;
@@ -4794,7 +4890,10 @@ function initConstellations(area, setStatus) {
     }
     return null;
   }
-  function wouldLine(i, p) { board[i] = p; const l = lineAt(i, p); board[i] = 0; return !!l; }
+  function lineCellsAt(i, p) {
+    board[i] = p; const l = lineAt(i, p); board[i] = 0; return l;
+  }
+  const wouldLine = (i, p) => !!lineCellsAt(i, p);
   function steps(i) {
     const r = Math.floor(i / SIZE), c = i % SIZE, out = [];
     for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
@@ -4804,8 +4903,42 @@ function initConstellations(area, setStatus) {
     }
     return out;
   }
-  const placing = () => placed[0] < STARS || placed[1] < STARS;
+  const placing = () => placed[0] < GHOSTS || placed[1] < GHOSTS;
   const canMove = p => board.some((v, i) => v === p && steps(i).length);
+
+  function spawnPuff(i, color) {
+    const [x, y] = mid(i);
+    const pf = document.createElement('i');
+    pf.className = 'bc-puff';
+    pf.style.cssText = `left:${x}px;top:${y}px;width:${cellSz * 0.72}px;height:${cellSz * 0.72}px;--c:${color}`;
+    manor.appendChild(pf);
+    later(() => pf.remove(), 460);
+  }
+  function spawnWisps(from, to, color) {
+    const [x1, y1] = mid(from), [x2, y2] = mid(to);
+    for (let k = 0; k < 3; k++) {
+      const t = 0.2 + k * 0.28;
+      const w = document.createElement('i');
+      w.className = 'bc-wisp';
+      const sz = (10 - k * 2);
+      w.style.cssText = `left:${x1 + (x2 - x1) * t}px;top:${y1 + (y2 - y1) * t}px;width:${sz}px;height:${sz}px;--c:${color};animation-delay:${k * 35}ms`;
+      manor.appendChild(w);
+      later(() => w.remove(), 520);
+    }
+  }
+  function spawnOrbs(indices, color) {
+    for (const idx of indices) {
+      const [cx, cy] = mid(idx);
+      for (let k = 0; k < 3; k++) {
+        const o = document.createElement('i');
+        o.className = 'bc-orb';
+        const sz = 6 + (k % 2) * 3, ox = (k - 1) * 16 + (Math.random() * 8 - 4);
+        o.style.cssText = `left:${cx + (k - 1) * 8}px;top:${cy}px;width:${sz}px;height:${sz}px;--c:${color};--ox:${ox.toFixed(1)}px;animation-delay:${k * 90}ms`;
+        manor.appendChild(o);
+        later(() => o.remove(), 1100);
+      }
+    }
+  }
 
   function bar(msg) {
     setStatus.score({names: NAMES, colors: COLORS, chips: CHIPS, pts: wins, turn: over ? -1 : turn - 1});
@@ -4813,74 +4946,294 @@ function initConstellations(area, setStatus) {
   }
   function prompt() {
     const n = NAMES[turn - 1];
-    if (placing()) { const left = STARS - placed[turn - 1]; bar(`${n}: place a star (${left} left)`); }
-    else bar(sel < 0 ? `${n}: pick a star to move` : `${n}: move it one step`);
+    if (placing()) { const left = GHOSTS - placed[turn - 1]; bar(`${n}: summon a ghost (${left} left)`); }
+    else bar(sel < 0 ? `${n}: pick or drag a ghost` : `${n}: glide one step`);
   }
-  function put(el, i) { el.style.transform = `translate(${(i % SIZE) * cellSz}px,${Math.floor(i / SIZE) * cellSz}px)`; }
-  function marks() {
-    const targets = sel >= 0 ? steps(sel) : [];
-    cells.forEach((c, i) => c.classList.toggle('cs-go', targets.includes(i)));
-    piece.forEach((el, i) => { if (el) el.classList.toggle('cs-sel', i === sel); });
+  function put(el, i, dx = 0, dy = 0) {
+    el.style.transform = `translate(${(i % SIZE) * cellSz + dx}px,${Math.floor(i / SIZE) * cellSz + dy}px)`;
+  }
+  function setGaze(el, ex, ey) {
+    if (!el) return;
+    el.style.setProperty('--ex', ex.toFixed(1) + 'px');
+    el.style.setProperty('--ey', ey.toFixed(1) + 'px');
   }
 
-  function tap(i) {
-    if (over) return;
-    if (placing()) {
-      if (board[i]) return;
-      // every empty cell would complete a line (never seen in practice): then any cell is allowed
-      const free = board.some((v, j) => !v && !wouldLine(j, turn));
-      if (free && wouldLine(i, turn)) { SND.buzz(); bar('No line of four while placing'); return; }
-      const el = document.createElement('div');
-      el.className = 'cs-star cs-in';
-      el.style.width = el.style.height = cellSz + 'px';
-      el.innerHTML = `<i style="clip-path:${SHAPES[turn - 1]};background:${FILLS[turn - 1]}"></i>`;
-      el.style.setProperty('--glow', COLORS[turn - 1]);
-      put(el, i);
-      sky.appendChild(el);
-      board[i] = turn; piece[i] = el; placed[turn - 1]++;
-      SND.drop();
-      // whoever placed the last star moves first: it offsets the advantage of placing first
-      if (placing()) next(); else { if (!canMove(turn)) turn = 3 - turn; prompt(); }
-      return;
+  // Scan 4-cell windows for 3-ghost threats (3 of player p + 1 empty) and update spectral tethers + moods
+  function refreshBoardState() {
+    const inPlace = placing();
+    trays.classList.toggle('bc-phase2', !inPlace);
+    crewEls[0].classList.toggle('bc-on', !over && inPlace && turn === 1);
+    crewEls[1].classList.toggle('bc-on', !over && inPlace && turn === 2);
+    manor.style.setProperty('--tc', COLORS[turn - 1]);
+
+    const targets = (!inPlace && sel >= 0) ? steps(sel) : [];
+    const freePlace = inPlace && board.some((v, j) => !v && !wouldLine(j, turn));
+    cells.forEach((c, i) => {
+      c.classList.toggle('bc-go', targets.includes(i));
+      c.classList.toggle('bc-aim', i === aim && targets.includes(i));
+      c.classList.toggle('bc-forbid', !over && inPlace && freePlace && !board[i] && wouldLine(i, turn));
+    });
+
+    const threatened = new Set();
+    let tethers = '';
+    if (!over) {
+      for (const w of WINDOWS) {
+        let p1 = 0, p2 = 0, emp = 0;
+        for (const idx of w) { if (board[idx] === 1) p1++; else if (board[idx] === 2) p2++; else emp++; }
+        const tp = (p1 === 3 && emp === 1) ? 1 : (p2 === 3 && emp === 1) ? 2 : 0;
+        if (tp && !inPlace) {
+          const mine = w.filter(idx => board[idx] === tp);
+          mine.forEach(idx => threatened.add(idx));
+          const [x1, y1] = mid(mine[0]), [x2, y2] = mid(mine[mine.length - 1]);
+          tethers += `<line class="bc-tether" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${COLORS[tp - 1]}"/>`;
+        }
+      }
     }
-    if (board[i] === turn) { sel = sel === i ? -1 : i; SND.click(); marks(); prompt(); return; }
-    if (sel < 0 || board[i] || !steps(sel).includes(i)) return;
-    const el = piece[sel], p = turn;
-    board[sel] = 0; piece[sel] = null; board[i] = p; piece[i] = el;
+    if (!over) svg.innerHTML = tethers;
+
+    piece.forEach((el, i) => {
+      if (!el) return;
+      const isSel = i === sel && !over;
+      el.classList.toggle('bc-sel', isSel);
+      el.classList.toggle('bc-stuck', !over && !inPlace && !steps(i).length);
+      el.classList.toggle('bc-threat', !over && threatened.has(i));
+      if (isSel && !drag) {
+        // Look gently toward the average direction of available steps
+        const st = steps(i);
+        if (st.length) {
+          const r0 = Math.floor(i / SIZE), c0 = i % SIZE;
+          let sx = 0, sy = 0;
+          st.forEach(t => { sx += (t % SIZE) - c0; sy += Math.floor(t / SIZE) - r0; });
+          const len = Math.hypot(sx, sy) || 1;
+          setGaze(el, (sx / len) * 2.4, (sy / len) * 2.4);
+        }
+      } else if (!isSel) {
+        setGaze(el, 0, 0);
+      }
+    });
+    return threatened.size > 0;
+  }
+
+  function summon(i) {
+    if (board[i]) return;
+    const free = board.some((v, j) => !v && !wouldLine(j, turn));
+    if (free) {
+      const badLine = lineCellsAt(i, turn);
+      if (badLine) {
+        SND.buzz();
+        cells[i].classList.remove('bc-deny'); void cells[i].offsetWidth; cells[i].classList.add('bc-deny');
+        later(() => cells[i].classList.remove('bc-deny'), 400);
+        badLine.forEach(idx => {
+          if (piece[idx]) {
+            piece[idx].classList.remove('bc-warn'); void piece[idx].offsetWidth; piece[idx].classList.add('bc-warn');
+            const pEl = piece[idx]; later(() => pEl.classList.remove('bc-warn'), 450);
+          }
+        });
+        bar('No line of four while placing!');
+        return;
+      }
+    }
+    const pIdx = turn - 1;
+    const slotIdx = GHOSTS - 1 - placed[pIdx];
+    const miniEl = minis[pIdx][slotIdx];
+    const miniRect = miniEl ? miniEl.getBoundingClientRect() : null;
+    if (miniEl) miniEl.classList.add('bc-spent');
+
+    const el = document.createElement('div');
+    el.className = 'bc-ghost';
+    el.style.width = el.style.height = cellSz + 'px';
+    el.style.setProperty('--glow', COLORS[pIdx]);
+    el.style.setProperty('--d', (-Math.random() * 2.4).toFixed(2) + 's');
+    el.style.setProperty('--bd', (-Math.random() * 4.5).toFixed(2) + 's');
+    el.innerHTML = `<div class="bc-ghost-in">${ghostSVG(pIdx, false)}</div>`;
+    manor.appendChild(el);
+
+    // Swoop directly from the reserve bench onto the chosen flagstone
+    const mRect = manor.getBoundingClientRect();
+    if (miniRect && miniRect.width > 0) {
+      const sx = miniRect.left - mRect.left - (cellSz - miniRect.width) / 2;
+      const sy = miniRect.top - mRect.top - (cellSz - miniRect.height) / 2;
+      el.style.transition = 'none';
+      el.style.transform = `translate(${sx}px,${sy}px) scale(${(miniRect.width / cellSz).toFixed(2)})`;
+      void el.offsetWidth;
+      el.style.transition = '';
+    }
     put(el, i);
-    sel = -1; marks();
-    SND.pop();
-    const line = lineAt(i, p);
-    if (line) return finish(p, line);
+    spawnPuff(i, COLORS[pIdx]);
+    board[i] = turn; piece[i] = el; placed[pIdx]++;
+    sfxPlace(turn, placed[0] + placed[1]);
+
+    // Whoever placed the last ghost glides first: offsets the first-placer advantage
+    if (placing()) {
+      next();
+    } else {
+      if (!canMove(turn)) turn = 3 - turn;
+      refreshBoardState();
+      prompt();
+      sfxPhase2();
+      flashTurn(area, turn, COLORS[turn - 1], `${NAMES[turn - 1]} glides first!`);
+    }
+  }
+
+  function executeMove(from, to) {
+    const el = piece[from], p = turn;
+    const dc = (to % SIZE) - (from % SIZE), dr = Math.floor(to / SIZE) - Math.floor(from / SIZE);
+    board[from] = 0; piece[from] = null; board[to] = p; piece[to] = el;
+    el.classList.remove('bc-drag');
+    el.style.setProperty('--lean', (dc * 9) + 'deg');
+    setGaze(el, dc * 3, dr * 3);
+    put(el, to);
+    spawnWisps(from, to, COLORS[p - 1]);
+    later(() => { el.style.setProperty('--lean', '0deg'); setGaze(el, 0, 0); }, 240);
+
+    sel = -1; aim = -1;
+    const line = lineAt(to, p);
+    if (line) {
+      refreshBoardState();
+      return finish(p, line);
+    }
+    const hadThreat = refreshBoardState();
+    sfxGlide(hadThreat);
     next();
   }
+
   function next() {
     turn = 3 - turn;
-    if (!placing() && !canMove(turn)) turn = 3 - turn;  // hemmed in: the other player moves again
-    prompt();
+    let skipped = false;
+    if (!placing() && !canMove(turn)) { turn = 3 - turn; skipped = true; }
+    refreshBoardState();
+    if (skipped) bar(`${NAMES[2 - turn]} is trapped — ${NAMES[turn - 1]} glides again!`);
+    else prompt();
   }
+
   function finish(p, line) {
     over = true;
     wins[p - 1]++;
-    const mid = i => [(i % SIZE + 0.5) * cellSz, (Math.floor(i / SIZE) + 0.5) * cellSz];
     const [x1, y1] = mid(line[0]), [x2, y2] = mid(line[line.length - 1]);
-    svg.innerHTML = `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${COLORS[p - 1]}" pathLength="1"/>`;
-    for (const i of line) piece[i].classList.add('cs-won');
+    svg.innerHTML =
+      `<line class="bc-beam-glow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${COLORS[p - 1]}" pathLength="1"/>` +
+      `<line class="bc-beam-core" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" pathLength="1"/>`;
+    const winSet = new Set(line);
+    piece.forEach((el, idx) => {
+      if (!el) return;
+      if (winSet.has(idx)) el.classList.add('bc-won');
+      else el.classList.add('bc-dim');
+    });
+    spawnOrbs(line, COLORS[p - 1]);
     SND.win();
     const label = NAMES[p - 1] + ' Wins!';
     bar(label);
-    setTimeout(() => showOverlay(area, label, 'Restart', restart), 900);
+    if (setStatus.gain) setStatus.gain(p - 1, 1);
+    later(() => showOverlay(area, `${label}<br>Four happy ghosts in a row`, 'Play Again', restart), 1250);
   }
+
+  function cellAtPoint(clientX, clientY) {
+    const r = manor.getBoundingClientRect();
+    const x = clientX - r.left, y = clientY - r.top;
+    if (x < 0 || y < 0 || x >= gridSz || y >= gridSz) return -1;
+    return Math.floor(y / cellSz) * SIZE + Math.floor(x / cellSz);
+  }
+
+  // Unified pointer controls: supports both tap-tap AND smooth 8-direction finger drag
+  manor.addEventListener('pointerdown', e => {
+    if (over) return;
+    const i = cellAtPoint(e.clientX, e.clientY);
+    if (i < 0) return;
+    e.preventDefault();
+    if (placing()) { summon(i); return; }
+
+    if (board[i] === turn) {
+      const wasSel = sel === i;
+      sel = i; aim = -1;
+      sfxSelect();
+      drag = {id: e.pointerId, from: i, sx: e.clientX, sy: e.clientY, moved: false, wasSel, legal: steps(i)};
+      try { manor.setPointerCapture(e.pointerId); } catch (_) {}
+      refreshBoardState();
+      prompt();
+      return;
+    }
+    if (sel >= 0 && !board[i] && steps(sel).includes(i)) {
+      executeMove(sel, i);
+    }
+  });
+
+  manor.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id || over) return;
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 10 && !drag.moved) return;
+    drag.moved = true;
+    const el = piece[drag.from];
+    if (!el) return;
+    el.classList.add('bc-drag');
+    const pull = Math.min(dist, cellSz * 0.42) / (dist || 1);
+    put(el, drag.from, dx * pull, dy * pull);
+    el.style.setProperty('--lean', ((dx / (dist || 1)) * 10).toFixed(1) + 'deg');
+    setGaze(el, (dx / (dist || 1)) * 3.6, (dy / (dist || 1)) * 3.6);
+
+    // Snap aim to the matching 45-degree neighbour sector once pulled >= 28% of a cell
+    let nextAim = -1;
+    if (dist >= cellSz * 0.28) {
+      const ang = Math.atan2(dy, dx), oct = Math.round(ang / (Math.PI / 4));
+      const dirs8 = [[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]];
+      const [dr, dc] = dirs8[(oct + 8) % 8];
+      const r0 = Math.floor(drag.from / SIZE) + dr, c0 = (drag.from % SIZE) + dc;
+      if (inside(r0, c0)) {
+        const cand = r0 * SIZE + c0;
+        if (drag.legal.includes(cand)) nextAim = cand;
+      }
+    }
+    if (nextAim !== aim) {
+      aim = nextAim;
+      cells.forEach((c, idx) => c.classList.toggle('bc-aim', idx === aim));
+    }
+  });
+
+  function endPointer(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    const el = piece[d.from];
+    if (d.moved) {
+      if (aim >= 0 && d.legal.includes(aim)) {
+        executeMove(d.from, aim);
+        return;
+      }
+      if (el) {
+        el.classList.remove('bc-drag');
+        el.style.setProperty('--lean', '0deg');
+        put(el, d.from);
+      }
+      aim = -1;
+      refreshBoardState();
+      prompt();
+    } else if (d.wasSel) {
+      // Tapping an already-selected ghost without dragging deselects it
+      sel = -1; aim = -1;
+      refreshBoardState();
+      prompt();
+    }
+  }
+  manor.addEventListener('pointerup', endPointer);
+  manor.addEventListener('pointercancel', endPointer);
+
   function restart() {
+    while (timers.length) clearTimeout(timers.pop());
     piece.forEach(el => el && el.remove());
+    manor.querySelectorAll('.bc-puff,.bc-wisp,.bc-orb').forEach(e => e.remove());
+    cells.forEach(c => c.classList.remove('bc-deny', 'bc-forbid', 'bc-go', 'bc-aim'));
+    minis[0].forEach(m => m.classList.remove('bc-spent'));
+    minis[1].forEach(m => m.classList.remove('bc-spent'));
     board.fill(0); piece.fill(null); placed[0] = placed[1] = 0;
     svg.innerHTML = '';
-    sel = -1; over = false;
+    sel = -1; aim = -1; drag = null; over = false;
     starter = 3 - starter; turn = starter;  // the first move alternates from game to game
-    marks(); prompt();
+    refreshBoardState();
+    prompt();
   }
+
+  refreshBoardState();
   prompt();
-  return () => {};
+  return () => { while (timers.length) clearTimeout(timers.pop()); };
 }
 
 // ==================== DEVINE-MOI (word duel, French phones) ====================

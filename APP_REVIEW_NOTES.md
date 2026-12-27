@@ -1,9 +1,9 @@
-# App Review Notes - Funky's 2P Games (1.61)
+# App Review Notes - Funky's 2P Games (1.63)
 
 ## Purpose and audience
-Funky's 2P Games is a collection of 16 classic two-player games played face to face on ONE device (split screen, or turn by turn). It is for friends and families of all ages who want a quick game together. Free: no ads, no account, no in-app purchase, no data collection. It works fully offline and asks for no permission.
+Funky's 2P Games is a collection of 17 classic two-player games played face to face on ONE device (split screen, or turn by turn). It is for friends and families of all ages who want a quick game together. Free: no ads, no account, no in-app purchase, no data collection. It works fully offline and asks for no permission.
 
-Games: Tennis, 4 in a Row, Pool, Memory, Word Clash, Air Hockey, Tank Wars, Carrom, Mini Golf, Star Clash, Caro, Awale, Duck-Day Chess, Hangman (shown as "Devine-moi", a French 5-letter word duel, when the device language is French), Reversi, Horse Jump.
+Games: Tennis, 4 in a Row, Pool, Memory, Word Clash, Air Hockey, Tank Wars, Carrom, Mini Golf, Star Clash, Caro, Boo Crew, Awale, Duck-Day Chess, Hangman (shown as "Devine-moi", a French 5-letter word duel, when the device language is French), Reversi, Horse Jump.
 
 ## How to use the main features
 No login required. No setup.

@@ -9,7 +9,7 @@
 ## Key points
 
 - The games: Tennis, 4 in a Row, Pool, Memory, Word Clash, Air Hockey, Tank Wars, Carrom,
-  Mini Golf, Star Clash, Caro, Constellations, Awalé, Duck-Day Chess, Hangman, Reversi, Horse Jump.
+  Mini Golf, Star Clash, Caro, Boo Crew, Awalé, Duck-Day Chess, Hangman, Reversi, Horse Jump.
 - On a French phone, Hangman gives way to **Devine-moi**, a turn-by-turn duel on the French
   five-letter word game of the same name: shared grid, points for every new green or amber letter.
 - **Word Clash**: a crossword duel on one wheel of seven letters, in French or English. Find a grid
