@@ -2,14 +2,14 @@
 
 # 2P Games
 
-**FR** — *Les jeux à deux de Pierre* : 16 jeux tactiles pour deux, sur un même téléphone : écran partagé en deux moitiés, ou chacun son tour. Les règles sont derrière un ? dans chaque jeu. Sans pub, sans compte, sans achat, sans connexion.
+**FR** — *Les jeux à deux de Pierre* : 17 jeux tactiles pour deux, sur un même téléphone : écran partagé en deux moitiés, ou chacun son tour. Les règles sont derrière un ? dans chaque jeu. Sans pub, sans compte, sans achat, sans connexion.
 
-**EN** — 16 touch games for two, on one phone: the screen split in two halves, or turn by turn. Rules behind a ? in each game. No ads, no accounts, no purchases, no connection.
+**EN** — 17 touch games for two, on one phone: the screen split in two halves, or turn by turn. Rules behind a ? in each game. No ads, no accounts, no purchases, no connection.
 
 ## Key points
 
 - The games: Tennis, 4 in a Row, Pool, Memory, Word Clash, Air Hockey, Tank Wars, Carrom,
-  Mini Golf, Star Clash, Caro, Awalé, Duck-Day Chess, Hangman, Reversi, Horse Jump.
+  Mini Golf, Star Clash, Caro, Constellations, Awalé, Duck-Day Chess, Hangman, Reversi, Horse Jump.
 - On a French phone, Hangman gives way to **Devine-moi**, a turn-by-turn duel on the French
   five-letter word game of the same name: shared grid, points for every new green or amber letter.
 - **Word Clash**: a crossword duel on one wheel of seven letters, in French or English. Find a grid

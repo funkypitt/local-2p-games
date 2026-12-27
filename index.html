@@ -99,6 +99,20 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:system-ui,-apple-sy
 .aw-label.aw-on{opacity:1;border-color:var(--pc);box-shadow:0 0 14px color-mix(in srgb,var(--pc) 50%,transparent);background:color-mix(in srgb,var(--pc) 14%,rgba(0,0,0,.25))}
 .caro-grid{border-radius:6px;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,rgba(255,240,200,.35),transparent 60%),repeating-linear-gradient(96deg,rgba(120,80,20,.08) 0 3px,transparent 3px 11px),linear-gradient(160deg,#dcb661,#c99d45 55%,#b98a35);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 18px rgba(80,50,10,.25)}
 .caro-last::after{content:'';position:absolute;left:50%;top:50%;width:26%;height:26%;transform:translate(-50%,-50%);border-radius:50%;background:var(--mk)}
+.cs-sky{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(90% 70% at 25% 15%,rgba(110,120,255,.28),transparent 60%),radial-gradient(70% 60% at 85% 90%,rgba(150,80,220,.22),transparent 65%),linear-gradient(160deg,#141a44,#0a0d26 60%,#070818);box-shadow:0 0 0 1.5px rgba(255,255,255,.14),0 10px 30px rgba(0,0,0,.5),inset 0 0 40px rgba(0,0,0,.45)}
+.cs-cell{position:absolute;cursor:pointer}
+.cs-cell::before{content:'';position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(255,255,255,.22);transition:all .15s}
+.cs-cell.cs-go::before{width:30%;height:30%;margin:-15%;background:rgba(255,255,255,.2);box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+.cs-star{position:absolute;left:0;top:0;pointer-events:none;transition:transform .22s ease-out;filter:drop-shadow(0 0 5px var(--glow))}
+.cs-star i{position:absolute;inset:11%;display:block;transition:transform .15s}
+.cs-star.cs-in i{animation:cs-in .25s ease-out}
+.cs-star.cs-sel{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px var(--glow))}
+.cs-star.cs-sel i{transform:scale(1.14)}
+.cs-star.cs-won{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 14px var(--glow))}
+.cs-line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cs-line line{stroke-width:3;stroke-linecap:round;opacity:.85;stroke-dasharray:1;stroke-dashoffset:1;animation:cs-draw .6s ease-out forwards}
+@keyframes cs-in{from{transform:scale(.2);opacity:0}}
+@keyframes cs-draw{to{stroke-dashoffset:0}}
 .hm-svg{filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
 .hm-misses{display:flex;gap:7px;justify-content:center;margin:4px 0}
 .hm-misses i{width:10px;height:10px;border-radius:50%;background:rgba(238,241,236,.18);box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
@@ -188,7 +202,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:system-ui,-apple-sy
 <body>
 <div id="menu">
 <header id="menu-head">
-<div><h1>Funky's 2P Games</h1><p class="sub">16 games &middot; two players &middot; one phone</p></div>
+<div><h1>Funky's 2P Games</h1><p class="sub">17 games &middot; two players &middot; one phone</p></div>
 <button id="menu-music-btn" aria-label="Music" onclick="if(typeof SND!=='undefined'){const on=SND.musicToggle();this.textContent=on?'\u{1F50A}':'\u{1F507}';document.querySelectorAll('#music-btn').forEach(b=>b.textContent=on?'\u{1F50A}':'\u{1F507}')}"></button>
 </header>
 </div>

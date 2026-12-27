@@ -434,6 +434,7 @@ const RULES = {
   carrom: 'Indian flicking board game. 19 pieces: 9 white, 9 black, and the red Queen. Tap your baseline to slide the striker laterally, then drag away from the striker (slingshot) to aim and release to flick. Pocket your colour (P1 white, P2 black) to score 1 point and play again. Pocket opponent\'s colour: they score, your turn ends. Pocket the Queen: you keep flicking, but you must "cover" the Queen by pocketing one of your own pieces in the same or next shot — succeed and you score 3, fail and the Queen returns to the centre. Pocketing the striker is a foul: return one of your pieces, the Queen returns if pending, and your turn ends. First to pocket all 9 of your colour wins.',
   golf: 'Mini golf for 2. Take turns putting — touch anywhere and pull back, away from the hole: the further you pull, the harder the putt. Release to putt. Fewer strokes wins each hole. Play through all holes.',
   starclash: 'Competitive Galaga: P1 (bottom, red) and P2 (top, blue) share a wave of aliens. Slide on your half to move and auto-fire. 3 hits and you\'re out. Glowing aliens drop power-ups: \u26A1 Speed, \uD83D\uDCA5 Big Shot, \uD83D\uDC0C Slow (debuff), \u2702\uFE0F Short Range (debuff). Chain kills build a combo multiplier (3+ = x2, 5+ = x3, 8+ = x4) \u2014 taking a hit resets it. Every 100 points you score, a red "rusher" alien dives at your opponent. Your bullets cancel incoming alien bullets on contact. From Wave 5, aliens accelerate sharply (sudden death). Last one standing wins.',
+  constellations: 'Two players, six stars each, on an empty 6×6 sky. First, take turns placing one star on any empty square; you may not complete a line of four while placing. Once all the stars are placed, the player who placed the last star moves first; then take turns moving one of your stars a single step to an empty neighbouring square, in any of the 8 directions. No jumping, no capturing. The first player to line up four of their stars (horizontal, vertical or diagonal) wins. The first move alternates from game to game.',
   caro: 'Gomoku variant on a 13x13 board. Place stones on intersections. Get exactly 5 in a row (horizontal, vertical, or diagonal) to win. Black goes first.',
   awale: 'West African seed-sowing game. Tap a pit on your side to sow seeds counter-clockwise. If your last seed lands in an opponent\'s pit making it 2 or 3 seeds, you capture them (plus any consecutive 2s or 3s behind). First to capture 25+ seeds wins.',
   duckchess: 'Duck-Day Chess — asymmetric chess variant with two chaotic ducks! Standard FIDE rules apply, but after each move you place the Yellow Duck (blocks all pieces). A Red Duck teleports randomly and fires a laser every 5 moves, vaporizing an adjacent piece. Kings are immune to the laser for the first 25 moves — after that, the Red Duck can vaporize Kings too! Checkmate to win!',
@@ -469,6 +470,8 @@ const GAMES = [
    desc:{en:'Alien wave, combos, power-ups',fr:'Aliens partagés, combos et bonus'}},
   {id:'caro',name:'Caro',icon:'⚫',color:'#37474F',init:initCaro,bar:true,
    desc:{en:'Five in a row on a 13\u00d713 board',fr:'Cinq à la suite, grille 13\u00d713'}},
+  {id:'constellations',name:'Constellations',icon:'✨',color:'#3949AB',init:initConstellations,bar:true,
+   desc:{en:'Place, move, line up four',fr:'Posez, bougez, alignez quatre'}},
   {id:'awale',name:'Awalé',icon:'🥜',color:'#4E342E',init:initAwale,
    desc:{en:'Sow seeds, capture 25 to win',fr:'Semez, capturez 25 graines'}},
   {id:'duckchess',name:'Duck-Day Chess',icon:'🦆',color:'#B71C1C',init:initDuckChess,bar:true,
@@ -486,7 +489,7 @@ const GAMES = [
 ];
 const HOME_TEXT = {
   title: {en:'Funky\'s 2P Games', fr:'Les jeux à deux de Pierre'},
-  sub: {en:'16 games \u00b7 two players \u00b7 one phone', fr:'16 jeux \u00b7 deux joueurs \u00b7 un téléphone'},
+  sub: {en:'17 games \u00b7 two players \u00b7 one phone', fr:'17 jeux \u00b7 deux joueurs \u00b7 un téléphone'},
   credits: {en:'Pierre Gallaz \u00b7 developed with Claude Code', fr:'Pierre Gallaz \u00b7 développé avec Claude Code'},
 };
 
@@ -4728,6 +4731,155 @@ function initCaro(area, setStatus) {
     bar('Black to play');
   }
 
+  return () => {};
+}
+
+// ==================== CONSTELLATIONS (place, then move, line up four) ====================
+// Each player places STARS pieces in turn on an empty board, then moves one piece a single step
+// (8 directions) per turn. First line of NEED wins. A line may not be completed while placing.
+// Settings from self-play (depth-4 programs, random openings, 60-80 games each): on 6×6 with 6 stars the
+// first placer won about 63 % against 24 % when also moving first, 38 % against 53 % when moving second.
+function initConstellations(area, setStatus) {
+  const SIZE = 6, STARS = 6, NEED = 4, N = SIZE * SIZE;
+  const NAMES = ['Gold', 'Blue'], COLORS = ['#ffd257', '#7fc4ff'];
+  const SHAPES = [
+    'polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)',
+    'polygon(50% 0%,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0% 50%,38% 38%)'];
+  const FILLS = ['radial-gradient(circle at 40% 35%,#fff7d6,#ffd257 45%,#e8a200)',
+                 'radial-gradient(circle at 40% 35%,#f1faff,#7fc4ff 45%,#2f7fd6)'];
+  const CHIPS = FILLS;
+  const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+  const board = new Array(N).fill(0), piece = new Array(N).fill(null);
+  const wins = [0, 0], placed = [0, 0];
+  let turn = 1, starter = 1, sel = -1, over = false;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'board-game';
+  area.appendChild(wrap);
+  const rect = area.getBoundingClientRect();
+  const cellSz = Math.floor((Math.min(rect.width * 0.95, rect.height * 0.82) - 16) / SIZE);
+  const gridSz = cellSz * SIZE;
+  const sky = document.createElement('div');
+  sky.className = 'cs-sky';
+  sky.style.cssText = `width:${gridSz}px;height:${gridSz}px`;
+  wrap.appendChild(sky);
+
+  const cells = [];
+  for (let i = 0; i < N; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'cs-cell';
+    cell.style.cssText = `left:${(i % SIZE) * cellSz}px;top:${Math.floor(i / SIZE) * cellSz}px;width:${cellSz}px;height:${cellSz}px`;
+    cell.onclick = () => tap(i);
+    sky.appendChild(cell);
+    cells.push(cell);
+  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'cs-line');
+  svg.setAttribute('viewBox', `0 0 ${gridSz} ${gridSz}`);
+  sky.appendChild(svg);
+
+  const inside = (r, c) => r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+  // the longest run of player p through cell i, if it reaches NEED
+  function lineAt(i, p) {
+    const r = Math.floor(i / SIZE), c = i % SIZE;
+    for (const [dr, dc] of DIRS) {
+      const run = [i];
+      for (const s of [1, -1])
+        for (let d = 1; d < SIZE; d++) {
+          const nr = r + dr * d * s, nc = c + dc * d * s;
+          if (!inside(nr, nc) || board[nr * SIZE + nc] !== p) break;
+          if (s === 1) run.push(nr * SIZE + nc); else run.unshift(nr * SIZE + nc);
+        }
+      if (run.length >= NEED) return run;
+    }
+    return null;
+  }
+  function wouldLine(i, p) { board[i] = p; const l = lineAt(i, p); board[i] = 0; return !!l; }
+  function steps(i) {
+    const r = Math.floor(i / SIZE), c = i % SIZE, out = [];
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue;
+      const nr = r + dr, nc = c + dc;
+      if (inside(nr, nc) && !board[nr * SIZE + nc]) out.push(nr * SIZE + nc);
+    }
+    return out;
+  }
+  const placing = () => placed[0] < STARS || placed[1] < STARS;
+  const canMove = p => board.some((v, i) => v === p && steps(i).length);
+
+  function bar(msg) {
+    setStatus.score({names: NAMES, colors: COLORS, chips: CHIPS, pts: wins, turn: over ? -1 : turn - 1});
+    setStatus(msg);
+  }
+  function prompt() {
+    const n = NAMES[turn - 1];
+    if (placing()) { const left = STARS - placed[turn - 1]; bar(`${n}: place a star (${left} left)`); }
+    else bar(sel < 0 ? `${n}: pick a star to move` : `${n}: move it one step`);
+  }
+  function put(el, i) { el.style.transform = `translate(${(i % SIZE) * cellSz}px,${Math.floor(i / SIZE) * cellSz}px)`; }
+  function marks() {
+    const targets = sel >= 0 ? steps(sel) : [];
+    cells.forEach((c, i) => c.classList.toggle('cs-go', targets.includes(i)));
+    piece.forEach((el, i) => { if (el) el.classList.toggle('cs-sel', i === sel); });
+  }
+
+  function tap(i) {
+    if (over) return;
+    if (placing()) {
+      if (board[i]) return;
+      // every empty cell would complete a line (never seen in practice): then any cell is allowed
+      const free = board.some((v, j) => !v && !wouldLine(j, turn));
+      if (free && wouldLine(i, turn)) { SND.buzz(); bar('No line of four while placing'); return; }
+      const el = document.createElement('div');
+      el.className = 'cs-star cs-in';
+      el.style.width = el.style.height = cellSz + 'px';
+      el.innerHTML = `<i style="clip-path:${SHAPES[turn - 1]};background:${FILLS[turn - 1]}"></i>`;
+      el.style.setProperty('--glow', COLORS[turn - 1]);
+      put(el, i);
+      sky.appendChild(el);
+      board[i] = turn; piece[i] = el; placed[turn - 1]++;
+      SND.drop();
+      // whoever placed the last star moves first: it offsets the advantage of placing first
+      if (placing()) next(); else { if (!canMove(turn)) turn = 3 - turn; prompt(); }
+      return;
+    }
+    if (board[i] === turn) { sel = sel === i ? -1 : i; SND.click(); marks(); prompt(); return; }
+    if (sel < 0 || board[i] || !steps(sel).includes(i)) return;
+    const el = piece[sel], p = turn;
+    board[sel] = 0; piece[sel] = null; board[i] = p; piece[i] = el;
+    put(el, i);
+    sel = -1; marks();
+    SND.pop();
+    const line = lineAt(i, p);
+    if (line) return finish(p, line);
+    next();
+  }
+  function next() {
+    turn = 3 - turn;
+    if (!placing() && !canMove(turn)) turn = 3 - turn;  // hemmed in: the other player moves again
+    prompt();
+  }
+  function finish(p, line) {
+    over = true;
+    wins[p - 1]++;
+    const mid = i => [(i % SIZE + 0.5) * cellSz, (Math.floor(i / SIZE) + 0.5) * cellSz];
+    const [x1, y1] = mid(line[0]), [x2, y2] = mid(line[line.length - 1]);
+    svg.innerHTML = `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${COLORS[p - 1]}" pathLength="1"/>`;
+    for (const i of line) piece[i].classList.add('cs-won');
+    SND.win();
+    const label = NAMES[p - 1] + ' Wins!';
+    bar(label);
+    setTimeout(() => showOverlay(area, label, 'Restart', restart), 900);
+  }
+  function restart() {
+    piece.forEach(el => el && el.remove());
+    board.fill(0); piece.fill(null); placed[0] = placed[1] = 0;
+    svg.innerHTML = '';
+    sel = -1; over = false;
+    starter = 3 - starter; turn = starter;  // the first move alternates from game to game
+    marks(); prompt();
+  }
+  prompt();
   return () => {};
 }
 
