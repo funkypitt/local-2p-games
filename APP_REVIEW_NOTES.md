@@ -1,4 +1,4 @@
-# App Review Notes - Funky's 2P Games (1.63)
+# App Review Notes - Funky's 2P Games (1.64)
 
 ## Purpose and audience
 Funky's 2P Games is a collection of 17 classic two-player games played face to face on ONE device (split screen, or turn by turn). It is for friends and families of all ages who want a quick game together. Free: no ads, no account, no in-app purchase, no data collection. It works fully offline and asks for no permission.
@@ -23,7 +23,7 @@ The app is not distributed in mainland China.
 
 ## Third-party material
 All games are traditional or generic public-domain game concepts (awale, reversi, caro/gomoku, hangman, chess, carrom, pool, memory, artillery, pong-style tennis...). No trademarked game name, character or artwork is used. Game code and most graphics (drawn in code) are by the developer, Pierre Gallaz.
-- Sound effects: Kenney.nl interface, casino and sci-fi packs - CC0 - https://kenney.nl
+- Sound effects: Kenney.nl interface, impact, RPG and sci-fi packs (CC0, https://kenney.nl) and kalimba by hollandm (CC0, Freesound)
 - Music: "Sherwood" by Chris Murphy and "Lofi Hip Hop Loop" by omfgdude - CC0 - https://opengameart.org
 - Horse sprites (Horse Jump): GandalfHardcore Horse sheet - commercial game-use license from the author (itch.io)
 - Font: Fraunces - SIL Open Font License 1.1 - https://github.com/undercasetype/Fraunces

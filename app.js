@@ -188,7 +188,7 @@ const SND = {
   _ctx: null, _musicGain: null, _sfxGain: null,
   _musicOn: localStorage.getItem('2pg-music') !== 'off',
   _playing: false, _musicSrc: null, _musicIdx: -1,
-  _buf: {}, _loading: {},
+  _buf: {}, _loading: {}, _lastAt: {},
   // name -> [files...]: one of the files is picked at random each time
   _S: {
     click: ['click_001','click_002','click_003','click_004','click_005'],
@@ -243,7 +243,7 @@ const SND = {
     this._ctx = new (window.AudioContext || window.webkitAudioContext)();
     this._musicGain = this._ctx.createGain(); this._musicGain.gain.value = 0.5;
     this._musicGain.connect(this._ctx.destination);
-    this._sfxGain = this._ctx.createGain(); this._sfxGain.gain.value = 0.7;
+    this._sfxGain = this._ctx.createGain(); this._sfxGain.gain.value = 0.58;
     this._sfxGain.connect(this._ctx.destination);
     for (const k in this._S) this._S[k].forEach(f => this._load(f));
   },
@@ -301,10 +301,18 @@ const SND = {
   // Play one sample. rate: playback speed (1 = original), vol: linear gain, at: delay in s
   _play(set, vol, rate, at, dest) {
     const files = this._S[set]; if (!files) return;
+    let gain = vol == null ? 1 : vol;
+    // Prevent harsh pile-ups when several balls/discs collide in the same frame
+    if (!at) {
+      const now = performance.now(), prev = this._lastAt[set] || 0, dt = now - prev;
+      if (dt < 18) return;
+      if (dt < 48) gain *= 0.65;
+      this._lastAt[set] = now;
+    }
     const name = files[Math.floor(Math.random() * files.length)];
     const nat = this._native();
     if (nat) {
-      const v = (vol == null ? 1 : vol) * 0.7;
+      const v = gain * 0.58;
       try { nat.postMessage({cmd: 'play', name, vol: v, rate: rate || 1, at: at || 0}); } catch (e) {}
       return;
     }
@@ -317,7 +325,7 @@ const SND = {
     }
     const src = this._ctx.createBufferSource(); src.buffer = b;
     src.playbackRate.value = rate || 1;
-    const g = this._ctx.createGain(); g.gain.value = vol == null ? 1 : vol;
+    const g = this._ctx.createGain(); g.gain.value = gain;
     src.connect(g); g.connect(dest || this._sfxGain);
     src.start(this._ctx.currentTime + (at || 0));
   },
@@ -389,38 +397,38 @@ const SND = {
   },
 
   // --- SFX library (same names as before, so every game keeps its calls) ---
-  click() { this._sfx(function() { this._play('click', 0.6, this._vary(1, 0.08)); }); },
-  tick() { this._sfx(function() { this._play('tick', 0.5, this._vary(1, 0.08)); }); },
-  spinTick() { this._sfx(function() { this._play('tick', 0.45, this._vary(1.1, 0.25)); }); },
-  pop() { this._sfx(function() { this._play('pop', 0.6, this._vary(1, 0.08)); }); },
-  flip() { this._sfx(function() { this._play('flip', 0.9, this._vary(1, 0.08)); }); },
-  drop() { this._sfx(function() { this._play('drop', 0.9, this._vary(1, 0.1)); }); },
-  seedDrop() { this._sfx(function() { this._play('drop', 0.5, this._vary(1.25, 0.15)); }); },
-  clack() { this._sfx(function() { this._play('clack', 0.8, this._vary(1, 0.12)); }); },
-  pong() { this._sfx(function() { this._play('pong', 0.8, this._vary(1.1, 0.1)); }); },
-  score() { this._sfx(function() { this._play('score', 0.7); }); },
-  chime() { this._sfx(function() { this._play('chime', 0.7, this._vary(1, 0.04)); }); },
-  buzz() { this._sfx(function() { this._play('buzz', 0.55); }); },
+  click() { this._sfx(function() { this._play('click', 0.48, this._vary(1, 0.05)); }); },
+  tick() { this._sfx(function() { this._play('tick', 0.44, this._vary(1, 0.05)); }); },
+  spinTick() { this._sfx(function() { this._play('tick', 0.38, this._vary(1.04, 0.12)); }); },
+  pop() { this._sfx(function() { this._play('pop', 0.5, this._vary(1, 0.05)); }); },
+  flip() { this._sfx(function() { this._play('flip', 0.56, this._vary(1, 0.05)); }); },
+  drop() { this._sfx(function() { this._play('drop', 0.68, this._vary(1, 0.05)); }); },
+  seedDrop() { this._sfx(function() { this._play('drop', 0.46, this._vary(1.15, 0.08)); }); },
+  clack() { this._sfx(function() { this._play('clack', 0.6, this._vary(1, 0.07)); }); },
+  pong() { this._sfx(function() { this._play('pong', 0.56, this._vary(1.02, 0.06)); }); },
+  score() { this._sfx(function() { this._play('score', 0.58); }); },
+  chime() { this._sfx(function() { this._play('chime', 0.58, this._vary(1, 0.03)); }); },
+  buzz() { this._sfx(function() { this._play('buzz', 0.48); }); },
   win() { this._sfx(function() {
-    this._play('score', 0.7);
-    [1, 1.26, 1.5, 2].forEach((r, i) => this._play('chime', 0.55, r, 0.25 + i * 0.13));
+    this._play('score', 0.55);
+    [0.85, 1.07, 1.27, 1.68].forEach((r, i) => this._play('chime', 0.48, r, 0.22 + i * 0.13));
   }); },
-  boom() { this._sfx(function() { this._play('crunch', 0.8, this._vary(1, 0.1)); this._play('rumble', 0.6, this._vary(1, 0.1)); }); },
-  shoot() { this._sfx(function() { this._play('laser', 0.5, this._vary(1, 0.1)); }); },
-  cannon() { this._sfx(function() { this._play('cannon', 0.6, this._vary(0.8, 0.08)); this._play('rumble', 0.3, 1.4, 0.03); }); },
-  alienDie() { this._sfx(function() { this._play('metal', 0.5, this._vary(1.2, 0.15)); this._play('crunch', 0.3, 1.6); }); },
-  gallop() { this._sfx(function() { this._play('drop', 0.5, 0.6); this._play('drop', 0.4, 0.7, 0.07); }); },
-  splash() { this._sfx(function() { this._play('slide', 0.7, this._vary(0.9, 0.1)); }); },
-  stack() { this._sfx(function() { this._play('stack', 0.7, this._vary(1, 0.08)); }); },
+  boom() { this._sfx(function() { this._play('crunch', 0.58, this._vary(1, 0.07)); this._play('rumble', 0.48, this._vary(1, 0.07)); }); },
+  shoot() { this._sfx(function() { this._play('laser', 0.34, this._vary(0.95, 0.06)); }); },
+  cannon() { this._sfx(function() { this._play('cannon', 0.5, this._vary(0.82, 0.06)); this._play('rumble', 0.28, 1.25, 0.03); }); },
+  alienDie() { this._sfx(function() { this._play('metal', 0.45, this._vary(1.06, 0.08)); this._play('pop', 0.32, 0.85); }); },
+  gallop() { this._sfx(function() { this._play('drop', 0.48, 0.76); this._play('drop', 0.38, 0.88, 0.075); }); },
+  splash() { this._sfx(function() { this._play('slide', 0.55, this._vary(0.92, 0.07)); }); },
+  stack() { this._sfx(function() { this._play('stack', 0.58, this._vary(1, 0.06)); }); },
   // --- Devine-moi duel (same map as the Devine-moi app, devine-moi/snd.js) ---
-  key() { this._sfx(function() { this._play('click', 0.32, this._vary(1.15, 0.06)); }); },
-  erase() { this._sfx(function() { this._play('tick', 0.35, this._vary(0.9, 0.05)); }); },
-  reveal() { this._sfx(function() { this._play('flip', 0.42, this._vary(1, 0.08)); }); },
-  tileCorrect(k) { this._sfx(function() { this._play('chime', 0.5, Math.pow(1.19, k || 0)); }); },
-  tilePresent() { this._sfx(function() { this._play('pop', 0.42, this._vary(1, 0.06)); }); },
-  invalid() { this._sfx(function() { this._play('buzz', 0.5); }); },
-  lose() { this._sfx(function() { this._play('bong', 0.6, 0.8); this._play('bong', 0.5, 0.6, 0.22); }); },
-  turn() { this._sfx(function() { this._play('pop', 0.5, 1); this._play('pop', 0.5, 1.25, 0.09); }); },
+  key() { this._sfx(function() { this._play('click', 0.3, this._vary(1.08, 0.04)); }); },
+  erase() { this._sfx(function() { this._play('tick', 0.32, this._vary(0.92, 0.04)); }); },
+  reveal() { this._sfx(function() { this._play('flip', 0.4, this._vary(1, 0.05)); }); },
+  tileCorrect(k) { this._sfx(function() { this._play('chime', 0.48, 0.84 * Math.pow(1.14, k || 0)); }); },
+  tilePresent() { this._sfx(function() { this._play('pop', 0.4, this._vary(0.98, 0.05)); }); },
+  invalid() { this._sfx(function() { this._play('buzz', 0.45); }); },
+  lose() { this._sfx(function() { this._play('bong', 0.52, 0.82); this._play('bong', 0.45, 0.64, 0.22); }); },
+  turn() { this._sfx(function() { this._play('pop', 0.44, 0.96); this._play('pop', 0.44, 1.16, 0.09); }); },
 };
 
 // --- Game Instructions ---
@@ -4857,20 +4865,20 @@ function initBooCrew(area, setStatus) {
   svg.setAttribute('viewBox', `0 0 ${gridSz} ${gridSz}`);
   manor.appendChild(svg);
 
-  // Sound palette built on existing preloaded samples (magical plucks, airy slides, crystal chimes)
+  // Sound palette built on warm preloaded samples (soft kalimba plucks, velvet glides, muted wooden taps)
   const sfxPlace = (p, count) => SND._sfx(function() {
-    this._play('pluck', 0.55, this._vary((p === 1 ? 1.04 : 1.18) + count * 0.025, 0.03));
-    this._play('slide', 0.25, this._vary(1.35, 0.06));
+    this._play('pluck', 0.46, this._vary((p === 1 ? 0.92 : 1.04) + count * 0.015, 0.025));
+    this._play('slide', 0.22, this._vary(1.05, 0.04));
   });
-  const sfxSelect = () => SND._sfx(function() { this._play('pop', 0.45, this._vary(1.24, 0.05)); });
+  const sfxSelect = () => SND._sfx(function() { this._play('pop', 0.36, this._vary(1.04, 0.04)); });
   const sfxGlide = threat => SND._sfx(function() {
-    this._play('slide', 0.5, this._vary(1.28, 0.07));
-    this._play('chime', 0.34, this._vary(threat ? 1.38 : 1.12, 0.04), 0.04);
-    if (threat) this._play('chime', 0.36, 1.64, 0.14);
+    this._play('slide', 0.38, this._vary(1.02, 0.05));
+    this._play('drop', 0.26, this._vary(0.96, 0.04), 0.03);
+    if (threat) this._play('pluck', 0.34, 1.18, 0.07);
   });
   const sfxPhase2 = () => SND._sfx(function() {
-    this._play('chime', 0.48, 1.15);
-    this._play('chime', 0.52, 1.45, 0.11);
+    this._play('pluck', 0.44, 0.96);
+    this._play('chime', 0.44, 1.08, 0.11);
   });
 
   const mid = i => [(i % SIZE + 0.5) * cellSz, (Math.floor(i / SIZE) + 0.5) * cellSz];
